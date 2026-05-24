@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="cb" content="34e9c141">
+<link rel="icon" type="image/svg+xml" href="./cb-shapes/52.svg?v=34e9c141">
+<script src="./cb-badge.js?v=34e9c141" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="./manifest.json?v=34e9c141">
+<link rel="apple-touch-icon" href="./icon-192.png?v=34e9c141">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>8-bit Elements — retro sims</title>
+<style>
+  :root{
+    --ink:#e9e2cf; --dim:#9a9482; --faint:#605c50; --accent:#ff7a1a;
+    --mono: ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; background:#000; overflow:hidden; overscroll-behavior:none; }
+  #stage{ position:fixed; inset:0; display:block; touch-action:none;
+    image-rendering:pixelated; image-rendering:crisp-edges; }
+  /* CRT scanline overlay (pure CSS, toggleable) */
+  #scan{ position:fixed; inset:0; pointer-events:none; opacity:.5; mix-blend-mode:multiply;
+    background:repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(0,0,0,.55) 3px);
+    transition:opacity .3s; }
+  #scan.off{ opacity:0; }
+
+  #hud{ position:fixed; top:0; left:0; padding:calc(env(safe-area-inset-top) + 12px) 14px 0 14px;
+    font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:var(--dim);
+    pointer-events:none; text-shadow:0 1px 2px rgba(0,0,0,.85); }
+  #hud b{ color:var(--accent); } #hud .sep{ color:var(--faint); }
+  #ctl{ position:fixed; top:0; right:0; padding:calc(env(safe-area-inset-top) + 10px) 12px 0 0; display:flex; gap:6px; }
+  .btn{ font-family:var(--mono); font-size:11px; color:var(--dim); border:1px solid #3a362d;
+    border-radius:2px; background:rgba(0,0,0,.45); padding:6px 9px; cursor:pointer; min-width:34px; }
+  .btn:active{ color:var(--ink); }
+
+  #dock{ position:fixed; left:0; right:0; bottom:0; padding:10px 0 calc(env(safe-area-inset-bottom) + 10px) 0;
+    background:linear-gradient(to top, rgba(0,0,0,.9) 35%, rgba(0,0,0,0)); }
+  #numbar{ display:flex; align-items:center; gap:8px; justify-content:center; padding:0 14px 9px 14px; }
+  #numbar .nbtn{ font-family:var(--mono); font-size:16px; color:var(--ink); border:1px solid #3a362d;
+    border-radius:3px; background:rgba(255,255,255,.02); width:38px; height:38px; cursor:pointer; }
+  #numbar .nbtn:active{ background:rgba(255,255,255,.08); }
+  #numIn{ font-family:var(--mono); font-size:18px; font-weight:600; letter-spacing:.08em; width:96px; height:38px;
+    text-align:center; color:var(--accent); background:rgba(255,255,255,.03); border:1px solid #3a362d;
+    border-radius:3px; -moz-appearance:textfield; }
+  #numIn::-webkit-outer-spin-button,#numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  #auto{ font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--dim); border:1px solid #3a362d;
+    border-radius:3px; background:rgba(0,0,0,.4); padding:0 10px; height:38px; cursor:pointer; white-space:nowrap; }
+  #auto[data-on="1"]{ color:#000; background:var(--accent); border-color:var(--accent); font-weight:600; }
+  #caption{ font-family:var(--serif); font-style:italic; font-size:13px; line-height:1.4; color:var(--dim);
+    padding:0 18px 9px 18px; max-width:580px; margin:0 auto; text-align:center; text-shadow:0 1px 3px rgba(0,0,0,.9); }
+  #caption .tag{ font-family:var(--mono); font-style:normal; font-size:10px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--faint); display:block; margin-bottom:3px; }
+  #pills{ display:flex; gap:7px; overflow-x:auto; padding:2px 14px 4px 14px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  #pills::-webkit-scrollbar{ display:none; }
+  .pill{ flex:0 0 auto; font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--dim); border:1px solid #3a362d; border-radius:2px; padding:7px 11px; background:rgba(255,255,255,.015);
+    transition:color .2s,border-color .2s,background .2s; cursor:pointer; white-space:nowrap; }
+  .pill[data-active="1"]{ color:#000; background:var(--p-accent); border-color:var(--p-accent); font-weight:600; }
+  .pill .dot{ display:inline-block; width:6px; height:6px; background:var(--p-accent); margin-right:6px;
+    vertical-align:middle; } .pill[data-active="1"] .dot{ background:#000; }
+
+  #intro{ position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; pointer-events:none; transition:opacity 1s ease 1.4s; padding:24px; }
+  #intro h1{ font-family:var(--mono); font-weight:700; font-size:clamp(22px,7vw,40px); color:var(--ink);
+    letter-spacing:.04em; text-shadow:2px 2px 0 #000; }
+  #intro p{ font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--faint); margin-top:14px; }
+  #intro.gone{ opacity:0; }
+
+  /* controls panel */
+  #bTune[data-on="1"]{ color:#000; background:var(--accent); border-color:var(--accent); font-weight:600; }
+  #panel{ margin:0 14px 9px; padding:12px 14px; overflow-y:auto; max-height:44vh;
+    background:rgba(18,16,12,.92); border:1px solid #3a362d; border-radius:4px;
+    transition:max-height .25s ease, opacity .2s ease, padding .2s, margin .2s; }
+  #panel.off{ max-height:0; opacity:0; padding-top:0; padding-bottom:0; margin-bottom:0; border-width:0; pointer-events:none; }
+  #panel .phead{ font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--faint); margin-bottom:10px; }
+  #panel .pdiv{ height:1px; background:#2a2720; margin:11px 0; }
+  .pgrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:11px 18px; }
+  .srow{ display:flex; flex-direction:column; gap:5px; }
+  .srow .slab{ font-family:var(--mono); font-size:10px; letter-spacing:.03em; color:var(--dim);
+    display:flex; justify-content:space-between; align-items:baseline; }
+  .srow .slab em{ font-style:normal; color:var(--accent); font-size:11px; }
+  .srow input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:3px; margin:0;
+    background:#3a362d; border-radius:2px; outline:none; }
+  .srow input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:15px; height:15px;
+    border-radius:2px; background:var(--accent); border:1px solid #000; cursor:pointer; }
+  .srow input[type=range]::-moz-range-thumb{ width:15px; height:15px; border-radius:2px;
+    background:var(--accent); border:1px solid #000; cursor:pointer; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="scan"></div>
+<div id="hud"></div>
+<div id="ctl">
+  <button class="btn" id="bScan" title="scanlines">CRT</button>
+  <button class="btn" id="bPause" title="pause">❚❚</button>
+  <button class="btn" id="bQual" title="pixel size">AUTO</button>
+  <button class="btn" id="bTune" title="controls">TUNE</button>
+</div>
+<div id="dock">
+  <div id="panel">
+    <div class="phead">Controls</div>
+    <div id="pglob" class="pgrid"></div>
+    <div class="pdiv"></div>
+    <div id="pmode" class="pgrid"></div>
+  </div>
+  <div id="numbar">
+    <button class="nbtn" id="nMinus">−</button>
+    <input id="numIn" type="number" inputmode="numeric" value="23" min="0" max="9999">
+    <button class="nbtn" id="nPlus">+</button>
+    <button id="auto" data-on="0">COUNT&nbsp;↓</button>
+  </div>
+  <div id="caption"></div>
+  <div id="pills"></div>
+</div>
+<div id="intro"><h1>8-BIT ELEMENTS</h1><p>set a number · tap the screen</p></div>
+
+<script>
+"use strict";
+(function(){
+/* ============================================================ display + low-res framebuffer */
+const cv=document.getElementById('stage'), ctx=cv.getContext('2d',{alpha:false});
+const lc=document.createElement('canvas'); let lctx=lc.getContext('2d');
+let W=0,H=0,DPR=1,DPR_CAP=2;
+let PW=0,PH=0, img=null;                 // framebuffer dims + ImageData
+const TILES={LOW:96, MED:132, HIGH:176}; let tier='MED';
+
+/* simulation buffers (reallocated on resize) */
+let heat,curW,prevW,mat,base,gmask,idx,embA,embB,dmap,odmap;
+let NUM="23", frame=0;
+let aT=0;                               // animation clock; advances by SPEED each frame
+let GSIZE=0.5, NCON=1.5, SPEED=1;       // global tunables: number size, number contrast, speed
+let DIG=[], CHGD=[];                    // per-digit metadata + which digit positions just changed
+
+function alloc(){
+  const n=PW*PH;
+  heat=new Uint8Array(n); curW=new Float32Array(n); prevW=new Float32Array(n);
+  mat=new Uint8Array(n); base=new Int16Array(n); gmask=new Uint8Array(n);
+  idx=new Uint8Array(n); embA=new Uint8Array(n); embB=new Uint8Array(n);
+  dmap=new Uint8Array(n); odmap=new Uint8Array(n);   // per-digit cell ownership (1..n), new + previous
+  img=lctx.createImageData(PW,PH);
+}
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,DPR_CAP);
+  W=Math.floor(innerWidth); H=Math.floor(innerHeight);
+  cv.width=Math.floor(W*DPR); cv.height=Math.floor(H*DPR);
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.imageSmoothingEnabled=false;
+  PW=TILES[tier]; PH=Math.max(8,Math.round(PW*H/W));
+  lc.width=PW; lc.height=PH; lctx=lc.getContext('2d');
+  alloc(); buildGlyph(NUM); if(MODE) MODE.init();
+}
+addEventListener('resize',resize);
+
+/* ============================================================ OKLCH -> sRGB + palettes */
+function oklch(L,C,h){const hr=h*Math.PI/180,a=C*Math.cos(hr),bb=C*Math.sin(hr);
+  let l=L+0.3963377774*a+0.2158037573*bb,m=L-0.1055613458*a-0.0638541728*bb,s=L-0.0894841775*a-1.2914855480*bb;
+  l=l*l*l;m=m*m*m;s=s*s*s;
+  let R=4.0767416621*l-3.3077115913*m+0.2309699292*s,G=-1.2684380046*l+2.6097574011*m-0.3413193965*s,B=-0.0041960863*l-0.7034186147*m+1.7076147010*s;
+  const g=v=>{v=v<0?0:v>1?1:v;v=v<=0.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-0.055;return Math.max(0,Math.min(255,Math.round(v*255)));};
+  return[g(R),g(G),g(B)];}
+function pal(st,n){const out=new Array(n);for(let i=0;i<n;i++){const t=i/(n-1);
+  let a=st[0],b=st[st.length-1];for(let k=0;k<st.length-1;k++){if(t>=st[k][0]&&t<=st[k+1][0]){a=st[k];b=st[k+1];break;}}
+  const sp=(b[0]-a[0])||1,f=(t-a[0])/sp;out[i]=oklch(a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f,a[3]+(b[3]-a[3])*f);}return out;}
+
+/* sin LUT for plasma */
+const SINN=2048, SIN=new Float32Array(SINN);
+for(let i=0;i<SINN;i++)SIN[i]=Math.sin(i/SINN*Math.PI*2);
+
+/* ============================================================ glyph mask at framebuffer res */
+function buildGlyph(str){
+  odmap.set(dmap);                              // snapshot previous per-digit map (for change transitions)
+  const off=document.createElement('canvas'); off.width=PW; off.height=PH;
+  const c=off.getContext('2d'); c.textAlign='center'; c.textBaseline='middle';
+  let px=PH*0.62*GSIZE;
+  const setF=p=>c.font=`${p}px Impact,"Haettenschweiler","Arial Narrow Bold",sans-serif`;
+  setF(px);
+  // FIXED-PITCH slots (odometer): each digit sits in a slot as wide as the widest glyph, so an
+  // unchanged digit keeps its exact pixels when a neighbour changes (24->25 leaves the "2" alone).
+  const slotW=()=>{ let w=0; for(let d=0;d<10;d++){ const m=c.measureText(String(d)).width; if(m>w)w=m; } return w*1.06; };
+  let sw=slotW(); const n=str.length;
+  const maxW=PW*0.9; if(sw*n>maxW){ px*=maxW/(sw*n); setF(px); sw=slotW(); }
+  const startX=(PW-sw*n)/2, cy=PH*0.46;
+  gmask.fill(0); dmap.fill(0); DIG=[];
+  for(let i=0;i<n;i++){ const cxd=startX+i*sw+sw/2;
+    c.fillStyle='#000'; c.fillRect(0,0,PW,PH);
+    c.fillStyle='#fff'; c.fillText(str[i], cxd, cy);
+    const d=c.getImageData(0,0,PW,PH).data;
+    let x0=PW,x1=0,y0=PH,y1=0,any=false;
+    for(let p=0;p<PW*PH;p++){ if(d[p*4]>120){ gmask[p]=1; dmap[p]=i+1;
+      const xx=p%PW, yy=(p/PW)|0; if(xx<x0)x0=xx; if(xx>x1)x1=xx; if(yy<y0)y0=yy; if(yy>y1)y1=yy; any=true; } }
+    DIG.push(any?{k:i+1,x0,x1,y0,y1,cx:(x0+x1)/2,cy:(y0+y1)/2}
+                : {k:i+1,x0:(cxd-sw/2)|0,x1:(cxd+sw/2)|0,y0:cy|0,y1:cy|0,cx:cxd,cy});
+  }
+  if(MODE && MODE.onGlyph) MODE.onGlyph();
+}
+
+/* ============================================================ palettes */
+const P={
+  // fire: 0..31 = flame ramp (black->white-hot); 32..37 = charred->lit wood (browns)
+  fire: pal([[0,0.02,0,30],[0.14,0.22,0.12,28],[0.32,0.45,0.22,30],[0.52,0.62,0.24,40],
+             [0.72,0.8,0.21,62],[0.88,0.92,0.15,90],[1,0.99,0.03,100]], 32)
+        .concat(pal([[0,0.12,0.03,42],[0.5,0.24,0.06,46],[1,0.42,0.10,55]], 6)),
+  // water: 0..19 = blue ripple; 20..25 = lily-pad greens; 26..29 = bloom (pink->pale->gold)
+  water: pal([[0,0.10,0.05,250],[0.4,0.34,0.12,240],[0.7,0.6,0.14,220],[1,0.92,0.06,205]], 20)
+         .concat(pal([[0,0.30,0.10,150],[0.5,0.5,0.16,145],[1,0.72,0.18,138]], 6))
+         .concat(pal([[0,0.62,0.14,360],[0.4,0.82,0.12,350],[0.75,0.95,0.06,60],[1,0.99,0.02,95]], 4)),
+  stone:pal([[0,0.28,0.02,250],[0.4,0.52,0.025,245],[0.72,0.72,0.02,240],[1,0.9,0.015,235]], 10), // blue-grey crystal
+  sun:  cyc([[0.45,0.18,40],[0.7,0.2,55],[0.92,0.16,85],[0.99,0.05,95],[0.92,0.16,85],[0.7,0.2,55]], 36),
+  void: cyc([[0.06,0.04,300],[0.22,0.14,295],[0.5,0.22,288],[0.78,0.16,280],[0.5,0.22,288],[0.22,0.14,295]], 36),
+  toxic:pal([[0,0,0,150],[0.16,0.16,0.10,150],[0.42,0.40,0.17,145],[0.68,0.62,0.22,135],[0.86,0.82,0.18,122],[1,0.95,0.08,108]], 16), // 0=black, 1..15 liquid green
+  clouds:pal([[0,0.55,0.08,250],[0.4,0.72,0.06,245],[0.7,0.88,0.03,240],[0.88,0.95,0.015,235],[1,0.99,0.005,230]], 14),
+  sand: sandPal()
+};
+function cyc(stops,n){ // build a wrap-around (cyclic) palette from L,C,h stops
+  const st=stops.map((s,i)=>[i/(stops.length-1),s[0],s[1],s[2]]); return pal(st,n); }
+function sandPal(){ const out=[[8,7,6],[96,90,80]]; // 0 empty, 1 rock
+  const ramp=pal([[0,0.78,0.10,80],[0.5,0.68,0.13,72],[1,0.5,0.09,60]],6);
+  return out.concat(ramp); }                 // indices 2..7 sand
+
+/* ============================================================ engine + render */
+const TAU=Math.PI*2;
+let MODE=null, palette=P.fire;
+const PT={x:0,y:0,px:0,py:0,down:false}; // pointer in framebuffer coords
+function flush(){ const d=img.data, pl=palette, n=PW*PH;
+  for(let i=0;i<n;i++){ const c=pl[idx[i]]||pl[0]; const o=i*4; d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255; }
+  lctx.putImageData(img,0,0); ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(lc,0,0,PW,PH,0,0,W,H); }
+
+/* ---------------- MODES ---------------- */
+const MODES={
+
+/* FIRE — Doom-fire heat propagation; the numeral is the heat source */
+fire:{ label:'Fire', accent:'#ff7a1a', palette:P.fire,
+  blurb:'The numerals are <b>wood, burning</b>: a charred-brown digit body whose exposed top edges ignite — Doom-fire flames lick up off them and the rims glow with embers. Tap to torch the wood.',
+  ctl:[ {k:'spark',label:'Burn heat',min:12,max:31,step:1,val:26},
+        {k:'cool', label:'Cooling',  min:0.3,max:3,step:0.05,val:1.6} ],
+  init(){ heat.fill(0); }, onGlyph(){},
+  step(){ const FMAX=31, cool=this.v.cool, emb=Math.min(FMAX,Math.round(this.v.spark));
+    for(let i=0;i<PW*PH;i++) if(gmask[i]) heat[i]=emb;          // fire is seeded BEHIND the whole digit
+    if(PT.down){ const bx=PT.x|0, by=PT.y|0; for(let yy=-2;yy<=2;yy++)for(let xx=-2;xx<=2;xx++){
+      const x=bx+xx,y=by+yy; if(x>=0&&x<PW&&y>=0&&y<PH) heat[y*PW+x]=FMAX; } }
+    for(let x=0;x<PW;x++) for(let y=1;y<PH;y++){ const src=y*PW+x; const p=heat[src];
+      if(p===0){ heat[src-PW]=0; }
+      else{ const r=(Math.random()*3)|0; let nx=x-r+1; if(nx<0)nx=0; if(nx>=PW)nx=PW-1;
+        let nv=p-((r&1)?Math.round(cool):0); if(nv<0)nv=0; heat[(y-1)*PW+nx]=nv; } }
+    // wood digit drawn OPAQUE in front; flames only show where they escape the silhouette (above + sides)
+    for(let y=0;y<PH;y++) for(let x=0;x<PW;x++){ const i=y*PW+x;
+      if(gmask[i]){ const edge = x===0||y===0||x===PW-1||y===PH-1 || !gmask[i-1]||!gmask[i+1]||!gmask[i-PW]||!gmask[i+PW];
+        idx[i] = edge ? 35+((Math.random()*3)|0) : 32+((x*7+y*13)&1); }   // ember rim / charred interior
+      else idx[i] = heat[i]>0 ? heat[i] : 0; } },
+  pointer(){} },
+
+/* WATER — classic two-buffer height-field ripple; numeral hums out rings */
+water:{ label:'Water', accent:'#3fd0e0', palette:P.water,
+  blurb:'A subtle <b>dark-blue outline</b> of the number, filled with <b>water lilies</b> \u2014 green pads, some crowned with a bloom. Change the number and a single ripple rings out across the pond.',
+  ctl:[ {k:'bob', label:'Bob',         min:0,max:24,step:0.5,val:8},
+        {k:'damp',label:'Persistence', min:0.90,max:0.99,step:0.005,val:0.96} ],
+  pads:[], num:'',
+  init(){ curW.fill(0); prevW.fill(0); this.layout(); this.num=NUM; },
+  onGlyph(){ this.layout();
+    if(this.num!==NUM){ for(let k=0;k<DIG.length;k++){ const g=DIG[k]; if(CHGD[g.k-1]){ const cx=g.cx|0, cy=g.cy|0;
+      if(cx>1&&cx<PW-1&&cy>1&&cy<PH-1) prevW[cy*PW+cx]=300; } } this.num=NUM; } },  // one ripple on a change
+  layout(){ const R=Math.max(2,Math.round(PH*0.02)), st=Math.max(3,Math.round(R*1.4)); const ps=[];
+    for(let y=R;y<PH-R;y+=st) for(let x=R;x<PW-R;x+=st){
+      const jx=x+((Math.random()*st)|0)-(st>>1), jy=y+((Math.random()*st)|0)-(st>>1);
+      if(jx>=0&&jx<PW&&jy>=0&&jy<PH && gmask[jy*PW+jx]) ps.push({x:jx,y:jy,r:R-(Math.random()<0.4?1:0),bloom:Math.random()<0.32}); }
+    this.pads=ps;
+    // thin dark-blue OUTLINE: a 2px ring just outside the digit (the proper number's contour)
+    embA.fill(0); const D=2, D2=D*D;
+    for(let y=0;y<PH;y++) for(let x=0;x<PW;x++){ if(!gmask[y*PW+x]) continue;
+      for(let dy=-D;dy<=D;dy++)for(let dx=-D;dx<=D;dx++){ if(dx*dx+dy*dy>D2)continue;
+        const xx=x+dx,yy=y+dy; if(xx>=0&&xx<PW&&yy>=0&&yy<PH) embA[yy*PW+xx]=1; } }
+    for(let i=0;i<PW*PH;i++){ if(gmask[i]) embA[i]=0; } },   // keep only the ring outside the glyph
+  step(){ const damp=this.v.damp, bob=this.v.bob*NCON, WAT=20;
+    const drive=Math.sin(aT*0.1)*bob*0.15;
+    if(PT.down){ const x=PT.x|0,y=PT.y|0; if(x>1&&x<PW-1&&y>1&&y<PH-1) prevW[y*PW+x]=220; }
+    for(let y=1;y<PH-1;y++) for(let x=1;x<PW-1;x++){ const i=y*PW+x;
+      let v=(prevW[i-1]+prevW[i+1]+prevW[i-PW]+prevW[i+PW])*0.5 - curW[i];
+      v*=damp; curW[i]=v; }
+    const tmp=prevW; prevW=curW; curW=tmp;
+    // water background shaded by horizontal slope (blue band 0..19)
+    for(let y=0;y<PH;y++) for(let x=0;x<PW;x++){ const i=y*PW+x;
+      const l=x>0?prevW[i-1]:prevW[i], r=x<PW-1?prevW[i+1]:prevW[i];
+      let s=(WAT*0.45) + (r-l)*0.8 + prevW[i]*0.04;
+      if(s<0)s=0; if(s>WAT-1)s=WAT-1; idx[i]=s|0; }
+    // subtle dark-blue outline = the number's contour
+    for(let i=0;i<PW*PH;i++){ if(embA[i]) idx[i]=3; }
+    // lily pads CLIPPED to the digit interior (green 20..25), some with a bloom (26..29)
+    const P=this.pads;
+    for(let k=0;k<P.length;k++){ const pad=P[k], r=pad.r, r2=r*r;
+      const lift=(prevW[pad.y*PW+pad.x]||0)*0.04 + drive;
+      for(let dy=-r;dy<=r;dy++){ const yy=pad.y+dy; if(yy<0||yy>=PH)continue;
+        for(let dx=-r;dx<=r;dx++){ const xx=pad.x+dx; if(xx<0||xx>=PW)continue; const j=yy*PW+xx;
+          if(!gmask[j]) continue;                              // lilies only inside the number
+          const dd=dx*dx+dy*dy; if(dd>r2)continue;
+          if(dx>0 && (dy<0?-dy:dy) < r*0.34) continue;
+          let g=(dd>r2*0.55?20:23) + (lift>0?1:0); if(g>25)g=25; if(g<20)g=20;
+          idx[j]=g; } }
+      if(pad.bloom){ const br=Math.max(1,(r*0.5)|0), br2=br*br;
+        for(let dy=-br;dy<=br;dy++){ const yy=pad.y+dy; if(yy<0||yy>=PH)continue;
+          for(let dx=-br;dx<=br;dx++){ const xx=pad.x+dx; if(xx<0||xx>=PW)continue; const j=yy*PW+xx;
+            if(!gmask[j]) continue;
+            const dd=dx*dx+dy*dy; if(dd>br2)continue;
+            idx[j]= dd<br2*0.3? 29 : 26+((dd/br2*3)|0); } } } }
+  },
+  pointer(){} },
+
+/* STONE — emboss/bevel carve from the glyph; Bayer-dither dissolve on morph */
+stone:{ label:'Stone', accent:'#b9a07a', palette:P.stone,
+  blurb:'A smooth slab of <b>blue-grey crystal</b> split into broad facets. The numbers are simply embossed into the stone; change the value and the carving dither-dissolves to the new one.',
+  ctl:[ {k:'bevel', label:'Emboss',min:0,max:2.5,step:0.05,val:1.8,re:'glyph'},
+        {k:'cobble',label:'Cobble',min:0.5,max:2,step:0.1,val:1,re:'init'} ],
+  morph:1, carved:'',
+  init(){ this.genRock(); this.recarve(embA); embB.set(embA); this.morph=1; this.carved=NUM; },
+  onGlyph(){ if(this.carved!==NUM){ embA.set(embB); this.recarve(embB); this.morph=0; this.carved=NUM; }
+             else { this.recarve(embB); embA.set(embB); this.morph=1; } },
+  genRock(){ const PAL=palette.length, fr=this.v.cobble, seam=0.6;
+    // smooth blue-grey crystal: two broad facets split by one diagonal seam, gently shaded (quantized = 8-bit)
+    for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){ const nx=x/PW-0.5, ny=y/PH-0.5;
+      const facet = (x > (PH-y)*seam + PW*0.18) ? 0.9 : -0.7;   // two facets, slightly different shade
+      let v = (PAL*0.55) + (-nx-ny)*3.5                          // light from top-left
+            + Math.sin((nx*4+ny*2.5)*fr)*1.2 + facet;
+      if(v<1)v=1; if(v>PAL-1)v=PAL-1; base[y*PW+x]=v|0; } },
+  recarve(out){ const PAL=palette.length, b3=Math.round(this.v.bevel*3);
+    for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){ const i=y*PW+x; let v=base[i];
+      if(gmask[i]) v-=3;                                  // recessed carve floor
+      const tl=gmask[(Math.max(0,y-1))*PW+Math.max(0,x-1)], br=gmask[(Math.min(PH-1,y+1))*PW+Math.min(PW-1,x+1)], e=tl-br;
+      if(e>0){ v=base[i]+b3; } else if(e<0){ v=base[i]-b3; }   // lit / shadow chisel rims
+      if(v<0)v=0; if(v>PAL-1)v=PAL-1; out[i]=v; } },
+  step(dt){ if(this.morph<1){ this.morph=Math.min(1,this.morph+dt*2.2);
+      const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]; const th=this.morph*16;
+      for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const i=y*PW+x; idx[i]= (B[(y&3)*4+(x&3)]<th)? embB[i] : embA[i]; }
+    } else idx.set(embB); },
+  pointer(){} },
+
+/* SAND — falling-sand cellular automaton; numeral is solid rock that catches grains */
+sand:{ label:'Sand', accent:'#e0bf63', palette:P.sand,
+  blurb:'Each digit is filled by <b>sand pouring in</b> on its own: grains stream down and pile up inside it, lowest cells first, until full \u2014 then settle. Change a digit and only that one empties and refills.',
+  ctl:[ {k:'pour',  label:'Pour rate',min:1,max:30,step:1,val:1},
+        {k:'coarse',label:'Grain',    min:0,max:1,step:0.05,val:0.5} ],
+  filling:false, drops:[], num:'',
+  init(){ mat.fill(0); this.filling=true; this.drops=[]; this.num=NUM; },
+  onGlyph(){ if(this.num!==NUM){ for(let i=0;i<PW*PH;i++){ const d=dmap[i]; if(d && CHGD[d-1]) mat[i]=0; }  // empty only changed digits
+               this.filling=true; this.num=NUM; }
+             else { mat.fill(0); this.filling=true; } },   // size change: refill all
+  step(){ const coarse=this.v.coarse;
+    if(this.filling){
+      let toFill=Math.max(1,Math.round(this.v.pour)*3), filledAny=false;
+      for(let y=PH-1;y>=0 && toFill>0;y--){ for(let x=0;x<PW && toFill>0;x++){ const i=y*PW+x;
+        if(gmask[i] && mat[i]===0){ mat[i]=2+((coarse>0?(Math.random()*6):((x+y)%6))|0); toFill--; filledAny=true; } } }
+      let full=true; for(let i=0;i<PW*PH;i++){ if(gmask[i] && mat[i]===0){ full=false; break; } }
+      if(!filledAny||full) this.filling=false;
+      if(this.drops.length<16 && Math.random()<0.6){ const g=DIG[(Math.random()*DIG.length)|0];
+        if(g) this.drops.push({x:g.x0+(Math.random()*(g.x1-g.x0+1)|0),y:0,c:2+(Math.random()*6|0)}); }
+    }
+    for(let k=this.drops.length-1;k>=0;k--){ this.drops[k].y+=3; if(this.drops[k].y>=PH) this.drops.splice(k,1); }
+    for(let i=0;i<PW*PH;i++){ idx[i]= gmask[i]? (mat[i]>=2?mat[i]:1) : 0; }   // sand / empty-mold outline / bg
+    for(let k=0;k<this.drops.length;k++){ const d=this.drops[k], i=(d.y|0)*PW+(d.x|0); if(i>=0&&i<PW*PH) idx[i]=d.c; }
+  },
+  pointer(){} },
+
+/* SUN — radial pattern animated by PALETTE CYCLING; numeral glows */
+sun:{ label:'Sun', accent:'#ffcf52', palette:P.sun,
+  blurb:'A <b>static corona</b> at rest — until the number changes, when uneven <b>solar flares</b> erupt from off-centre points, bloom outward and fade. The numeral glows in the light.',
+  ctl:[ {k:'flare',label:'Flare power',min:0,max:1.5,step:0.05,val:0.85},
+        {k:'rays', label:'Rays',       min:0,max:16,step:1,val:8,re:'init'} ],
+  fl:[], num:'',
+  init(){ const cx=PW/2,cy=PH*0.46, rays=this.v.rays;
+    for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){ const dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy);
+      const ang=Math.atan2(dy,dx); base[y*PW+x]=(r*0.7 + Math.sin(ang*rays)*3)|0; }
+    this.fl=[]; this.num=NUM; },
+  onGlyph(){ if(this.num!==NUM){ this.num=NUM;                 // erupt flares from off-centre points on a change
+      const cd=DIG.filter(g=>CHGD[g.k-1]); const k=2+(Math.random()*3|0);
+      for(let f=0;f<k;f++){ let ox=Math.random()*PW, oy=Math.random()*PH;
+        if(cd.length){ const g=cd[(Math.random()*cd.length)|0]; ox=g.cx+(Math.random()*30-15); oy=g.cy+(Math.random()*30-15); }
+        this.fl.push({x:ox,y:oy,age:0,life:28+(Math.random()*38|0),sp:1+Math.random()*2,wd:5+(Math.random()*6|0)}); } } },
+  step(){ const PAL=palette.length, F=this.fl, amp=PAL*0.8*this.v.flare;
+    for(let k=F.length-1;k>=0;k--){ if(++F[k].age>F[k].life) F.splice(k,1); }
+    for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){ const i=y*PW+x;
+      if(gmask[i]){ idx[i]=PAL-1; continue; }
+      let v=base[i];                                            // STATIC corona (no drift at rest)
+      for(let k=0;k<F.length;k++){ const f=F[k], dx=x-f.x, dy=y-f.y, rad=f.age*f.sp, d=Math.sqrt(dx*dx+dy*dy)-rad;
+        if(d>-f.wd && d<f.wd) v += amp*(1-f.age/f.life)*(1-(d<0?-d:d)/f.wd); }
+      idx[i]=(((v|0)%PAL)+PAL)%PAL; } },
+  pointer(){} },
+
+/* VOID — demoscene tunnel via polar coords + palette cycling; numeral is the silhouette */
+void:{ label:'Void', accent:'#9a6bff', palette:P.void,
+  blurb:'A still <b>tunnel</b> holds the number. Change a digit and a small local vortex opens just over it \u2014 sucking the old digit into its core, resolving the new one \u2014 then closes. The other digits stay put.',
+  ctl:[ {k:'cycle',label:'Spin speed',min:0,max:3,step:0.05,val:1},
+        {k:'depth',label:'Depth',     min:400,max:2200,step:50,val:1200,re:'init'} ],
+  num:'', tt:0, dur:80, voff:0, cd:[],
+  init(){ const cx=PW/2,cy=PH*0.46, depth=this.v.depth;
+    for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){ const dx=x-cx,dy=y-cy,r=Math.hypot(dx,dy)+0.5;
+      const ang=Math.atan2(dy,dx); base[y*PW+x]=((depth/r) + (ang/TAU*palette.length))|0; }
+    this.num=NUM; this.tt=this.dur; this.cd=[]; },
+  onGlyph(){ if(this.num!==NUM){ this.tt=0; this.num=NUM;
+      this.cd=DIG.filter(g=>CHGD[g.k-1]).map(g=>({cx:g.cx,cy:g.cy,k:g.k,hw:(g.x1-g.x0)/2+6,hh:(g.y1-g.y0)/2+6})); } },
+  step(){ const PAL=palette.length;
+    const animating = this.tt<this.dur && this.cd.length>0;
+    if(animating){ this.tt+=SPEED; this.voff += this.v.cycle*1.4*SPEED; }
+    const off=this.voff|0, ph=animating?this.tt/this.dur:1, CD=this.cd;
+    for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){ const i=y*PW+x;
+      let sil = dmap[i]>0?1:0, o=0;                             // default: static tunnel + current number
+      if(animating){ for(let c=0;c<CD.length;c++){ const cc=CD[c], dx=x-cc.cx, dy=y-cc.cy,
+          nx=(dx<0?-dx:dx)/cc.hw, ny=(dy<0?-dy:dy)/cc.hh;
+        if(nx<1 && ny<1){ o=off*(1-(nx>ny?nx:ny));              // vortex confined to THIS digit's box, fades to its edge
+          let s, mask; if(ph<0.5){ s=1-ph*2; mask=odmap; } else { s=(ph-0.5)*2; mask=dmap; }
+          if(s<0.04)s=0.04; const sx=(cc.cx+dx/s)|0, sy=(cc.cy+dy/s)|0;
+          sil = (sx>=0&&sx<PW&&sy>=0&&sy<PH && mask[sy*PW+sx]===cc.k) ? 1 : 0; break; } } }
+      idx[i] = sil ? 0 : ((base[i]+(o|0))%PAL+PAL)%PAL; } },
+  pointer(){} },
+
+/* TOXIC — classic plasma (sum of sines via LUT) + palette cycling; numeral burns brighter */
+toxic:{ label:'Toxic', accent:'#9fd83a', palette:P.toxic,
+  blurb:'Numbers cast in <b>liquid toxic waste</b> on black. Change a digit and it liquefies — the old digit sloughs off and drips away under gravity while the new one wells up in its place.',
+  ctl:[ {k:'gloss',label:'Gloss',min:0,max:1,step:0.05,val:0.6},
+        {k:'drip', label:'Drip', min:1,max:3,step:1,val:1} ],
+  num:'', tt:0, dur:60,
+  init(){ mat.fill(0); this.num=NUM; this.tt=this.dur; },
+  onGlyph(){ if(this.num!==NUM){ for(let i=0;i<PW*PH;i++){ const d=odmap[i]; if(d && CHGD[d-1]) mat[i]=12; }  // old changed-digit sloughs off
+      this.tt=0; this.num=NUM; } },
+  step(){ const PAL=palette.length, gloss=this.v.gloss, animating=this.tt<this.dur;
+    if(animating) this.tt+=SPEED;
+    const ph = animating? this.tt/this.dur : 1;
+    // gravity on the sloughed liquid (mat): fall, spread, drain+fade at the floor
+    for(let pass=0, dp=Math.round(this.v.drip); pass<dp; pass++){
+      for(let y=PH-2;y>=0;y--) for(let x=0;x<PW;x++){ const i=y*PW+x, v=mat[i]; if(v===0)continue; const b=i+PW;
+        if(mat[b]===0){ mat[b]=v; mat[i]=0; }
+        else { const dir=Math.random()<0.5?-1:1;
+          if(x+dir>=0&&x+dir<PW&&mat[b+dir]===0){ mat[b+dir]=v; mat[i]=0; }
+          else if(x-dir>=0&&x-dir<PW&&mat[b-dir]===0){ mat[b-dir]=v; mat[i]=0; } } }
+    }
+    for(let x=0;x<PW;x++){ const i=(PH-1)*PW+x; if(mat[i]) mat[i]=mat[i]>1?mat[i]-1:0; }
+    // render: black bg, liquid digits (changed ones well up over ph), drips overlaid
+    for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){ const i=y*PW+x; let v=0;
+      if(gmask[i]){ const d=dmap[i], a=(animating && d && CHGD[d-1])? ph : 1;
+        let g=8 + Math.sin(x*0.5 + y*0.3)*4*gloss;              // static glossy sheen (only the changing digit moves)
+        v=Math.round(g*a); if(v<0)v=0; if(v>PAL-1)v=PAL-1; }
+      const m=mat[i]; if(m>v) v=m>PAL-1?PAL-1:m;                // dripping liquid overlay
+      idx[i]=v; } },
+  pointer(){} },
+
+/* CLOUDS — wind-scrolled fBm value-noise from the plasma LUT; numeral condenses a thunderhead */
+clouds:{ label:'Clouds', accent:'#86c5ff', palette:P.clouds,
+  blurb:'The number sits in soft <b>cloud banks</b>. Change a digit and a cloud gently gathers to cover that digit, then drifts off — and the new digit has formed in its place.',
+  ctl:[ {k:'wind', label:'Wind',       min:0,max:30,step:1,val:6},
+        {k:'cover',label:'Cloud cover',min:0.2,max:0.9,step:0.02,val:0.55} ],
+  num:'', tt:0, dur:80, cd:[],
+  init(){ this.num=NUM; this.tt=this.dur; this.cd=[]; },
+  onGlyph(){ if(this.num!==NUM){ this.num=NUM;
+      this.cd=DIG.filter(g=>CHGD[g.k-1]).map(g=>({cx:g.cx,cy:g.cy,hw:(g.x1-g.x0)/2+5,hh:(g.y1-g.y0)/2+5}));
+      if(this.cd.length) this.tt=0; } },
+  step(){ const PAL=palette.length, wind=(aT*this.v.wind)|0, cover=this.v.cover, boost=0.35*NCON;
+    const animating=this.tt<this.dur && this.cd.length>0; if(animating) this.tt+=SPEED;
+    const ph=animating?this.tt/this.dur:1, coverAmt=animating?Math.sin(ph*Math.PI):0, CD=this.cd;
+    const px=PT.x|0, py=PT.y|0, pdown=PT.down;
+    for(let y=0;y<PH;y++){ const sky=y/PH;
+      for(let x=0;x<PW;x++){ const i=y*PW+x;
+        let v = SIN[((x*4 + wind)&(SINN-1))] + SIN[((y*7 + x*3 + wind)&(SINN-1))]*0.6 + SIN[(((x+y)*3 + wind)&(SINN-1))]*0.4;
+        v=(v/2+1)*0.5;
+        let dens = v - cover + sky*0.15;
+        // unchanged digits always present; changed digit = old (first half) -> new (second half), hidden under the cloud
+        let on=0; const dn=dmap[i];
+        if(dn){ if(!CHGD[dn-1] || !animating || ph>=0.5) on=1; }
+        if(animating){ const dod=odmap[i]; if(dod && CHGD[dod-1] && ph<0.5) on=1; }
+        if(on) dens += boost;
+        if(animating){ for(let c=0;c<CD.length;c++){ const cc=CD[c], dx=(x-cc.cx)/cc.hw, dy=(y-cc.cy)/cc.hh, dd=dx*dx+dy*dy;
+          if(dd<1.7) dens += coverAmt*1.2*(1-dd/1.7); } }   // cloud gathers over the whole changed digit, then leaves
+        if(pdown){ const dx=x-px, dy=y-py, r2=dx*dx+dy*dy; if(r2<60) dens += 0.5*(1-r2/60); }
+        let iv = dens<=0 ? (1 + sky*2) : (PAL*0.4 + dens*PAL*0.9);
+        if(iv<0)iv=0; if(iv>PAL-1)iv=PAL-1; idx[i]=iv|0;
+      } } },
+  pointer(){} }
+
+};
+const ORDER=['fire','water','clouds','stone','sand','sun','void','toxic'];
+
+/* ============================================================ activation */
+function activate(id){ MODE=MODES[id]; palette=MODE.palette;
+  MODE.init();
+  document.documentElement.style.setProperty('--accent',MODE.accent);
+  document.getElementById('caption').innerHTML=
+    `<span class="tag">${MODE.label} \u00b7 ${PW}\u00d7${PH} px \u00b7 ${palette.length} colours</span>${MODE.blurb}`;
+  [...document.querySelectorAll('.pill')].forEach(p=>{ p.dataset.active=p.dataset.id===id?'1':'0';
+    p.style.setProperty('--p-accent',MODES[p.dataset.id].accent); });
+  buildModePanel(); }
+
+/* ============================================================ loop + adaptive pixel size */
+let paused=false,qualLock=null,ema=16,last=performance.now(),fpsShow=60,fAcc=0,fN=0,fT=0;
+function setTier(t){ if(t===tier)return; tier=t; resize(); }
+(function(){const c=navigator.hardwareConcurrency||4,mob=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+  if(c<=4||(mob&&c<=6))tier='MED';else tier='HIGH'; if(c<=2)tier='LOW';})();
+
+function loop(now){ const raw=(now-last)/1000; last=now; const dt=Math.min(raw,0.05);
+  ema=ema*0.9+(raw*1000)*0.1;
+  if(qualLock===null){ if(ema>30&&tier!=='LOW')setTier(tier==='HIGH'?'MED':'LOW');
+    else if(ema<14){ if(tier==='LOW')setTier('MED'); else if(tier==='MED')setTier('HIGH'); } }
+  if(!paused){ frame++; aT+=SPEED; if(MODE) MODE.step(dt); }
+  flush();
+  fAcc+=raw;fN++;fT+=raw;
+  if(fT>0.4){ fpsShow=Math.round(fN/fAcc);fAcc=0;fN=0;fT=0;
+    document.getElementById('hud').innerHTML=`<b>${MODE.label.toUpperCase()}</b> <span class="sep">\u00b7</span> "${NUM}" `+
+      `<span class="sep">\u00b7</span> ${PW}\u00d7${PH} <span class="sep">\u00b7</span> ${fpsShow}fps <span class="sep">\u00b7</span> ${tier}`; }
+  requestAnimationFrame(loop); }
+
+/* ============================================================ number control */
+const numIn=document.getElementById('numIn');
+function setNum(s){ s=String(s).replace(/[^0-9]/g,'').slice(0,4); if(s==='')s='0'; if(s===NUM)return;
+  const old=NUM; NUM=s; numIn.value=NUM;
+  // per-digit change flags (same-length: compare position by position; else all changed)
+  CHGD=[]; for(let i=0;i<NUM.length;i++) CHGD[i] = (old.length!==NUM.length) || (old[i]!==NUM[i]);
+  buildGlyph(NUM); }
+numIn.addEventListener('change',()=>setNum(numIn.value));
+numIn.addEventListener('blur',()=>{numIn.value=NUM;});
+document.getElementById('nMinus').addEventListener('click',()=>setNum((+NUM||0)-1<0?0:(+NUM||0)-1));
+document.getElementById('nPlus').addEventListener('click',()=>setNum((+NUM||0)+1));
+let autoOn=false; const autoBtn=document.getElementById('auto');
+autoBtn.addEventListener('click',()=>{autoOn=!autoOn;autoBtn.dataset.on=autoOn?'1':'0';});
+setInterval(()=>{ if(autoOn&&!paused){ let n=(+NUM||0)-1; if(n<0)n=23; setNum(n); } },2200);
+
+/* ============================================================ input (map display->framebuffer) */
+function setPt(e){ const t=e.touches?e.touches[0]:e; PT.px=PT.x; PT.py=PT.y;
+  PT.x=t.clientX/W*PW; PT.y=t.clientY/H*PH; }
+cv.addEventListener('pointerdown',e=>{ setPt(e); PT.down=true; });
+cv.addEventListener('pointermove',e=>{ setPt(e); });
+addEventListener('pointerup',()=>{ PT.down=false; });
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ============================================================ UI */
+const pw=document.getElementById('pills');
+ORDER.forEach(id=>{const m=MODES[id];const el=document.createElement('button');
+  el.className='pill';el.dataset.id=id;el.style.setProperty('--p-accent',m.accent);
+  el.innerHTML=`<span class="dot"></span>${m.label}`;el.addEventListener('click',()=>activate(id));pw.appendChild(el);});
+document.getElementById('bScan').addEventListener('click',e=>{ const s=document.getElementById('scan');
+  s.classList.toggle('off'); e.target.style.color=s.classList.contains('off')?'var(--faint)':'var(--dim)'; });
+document.getElementById('bPause').addEventListener('click',e=>{paused=!paused;e.target.textContent=paused?'\u25B6':'\u275A\u275A';});
+document.getElementById('bQual').addEventListener('click',e=>{const seq=[null,'LOW','MED','HIGH'];let i=seq.indexOf(qualLock);
+  qualLock=seq[(i+1)%seq.length]; if(qualLock){setTier(qualLock);e.target.textContent=qualLock;}else e.target.textContent='AUTO';});
+setTimeout(()=>document.getElementById('intro').classList.add('gone'),300);
+cv.addEventListener('pointerdown',()=>document.getElementById('intro').classList.add('gone'),{once:true});
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}}
+
+/* ============================================================ controls panel */
+// seed each mode's live values from its slider defaults
+for(const id in MODES){ const m=MODES[id]; m.v={}; (m.ctl||[]).forEach(c=>{ m.v[c.k]=c.val; }); }
+
+function mkSlider(spec, store){
+  const row=document.createElement('label'); row.className='srow';
+  const lab=document.createElement('span'); lab.className='slab';
+  const nm=document.createElement('span'); nm.textContent=spec.label;
+  const val=document.createElement('em');
+  const fmt=v=> spec.step>=1 ? Math.round(v).toString() : (+v).toFixed(2);
+  lab.appendChild(nm); lab.appendChild(val);
+  const inp=document.createElement('input'); inp.type='range';
+  inp.min=spec.min; inp.max=spec.max; inp.step=spec.step;
+  const cur=store.get(); inp.value=cur; val.textContent=fmt(+cur);
+  inp.addEventListener('input',()=>{ const v=+inp.value; val.textContent=fmt(v); store.set(v); });
+  row.appendChild(lab); row.appendChild(inp); return row;
+}
+const GLOB=[
+  {label:'Number size',     min:0.3,max:1.6,step:0.02, get:()=>GSIZE, set:v=>{ GSIZE=v; buildGlyph(NUM); }},
+  {label:'Number contrast', min:0,  max:2.5,step:0.05, get:()=>NCON,  set:v=>{ NCON=v; if(MODE===MODES.stone) MODES.stone.onGlyph(); }},
+  {label:'Speed',           min:0,  max:3,  step:0.05, get:()=>SPEED, set:v=>{ SPEED=v; }},
+];
+function buildGlobalPanel(){ const host=document.getElementById('pglob'); host.innerHTML='';
+  GLOB.forEach(s=>host.appendChild(mkSlider(s,{get:s.get,set:s.set}))); }
+function buildModePanel(){ const host=document.getElementById('pmode'); if(!host||!MODE) return; const m=MODE; host.innerHTML='';
+  (m.ctl||[]).forEach(c=>host.appendChild(mkSlider(c,{
+    get:()=>m.v[c.k],
+    set:v=>{ m.v[c.k]=v; if(c.re==='init') m.init(); else if(c.re==='glyph' && m.onGlyph) m.onGlyph(); }
+  }))); }
+buildGlobalPanel();
+const bTune=document.getElementById('bTune'); bTune.dataset.on='1';   // panel starts open
+bTune.addEventListener('click',e=>{
+  const open = !document.getElementById('panel').classList.toggle('off');
+  e.currentTarget.dataset.on = open?'1':'0'; });
+
+/* ============================================================ boot */
+resize(); activate('fire'); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
