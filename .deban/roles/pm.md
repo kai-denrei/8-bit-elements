@@ -16,6 +16,7 @@ working-localhost-v1 milestone versus what stays in the backlog.
 |---|---|---|---|
 | 2026-05-24 | v1 = (a) repair broken PWA/offline layer, (b) add a Clouds element, (c) install cache-busting + visual versioning, (d) verify on localhost. | User selected "Repair & harden + add Clouds" over cache-busting-only or repair-only. The PWA layer is genuinely broken, so "harden" is not cosmetic. | [[dev]] [[devops]] [[qa]] |
 | 2026-05-24 | Implementation delegated to a single dispatched agent with a verification gate, not hand-coded in the orchestration session. | User explicitly asked to "dispatch a pm agent to implement until a working localhost v1." | [[dev]] [[qa]] |
+| 2026-05-24 | v1 accepted as **satisfactory** and published to GitHub Pages (`kai-denrei/8-bit-elements`, served from main/root). | User iterated through several rounds of element redesign and signed off. Public repo chosen because free GitHub Pages requires it. | [[devops]] |
 
 ## Dead Ends
 <!-- APPEND ONLY. Never delete. -->
@@ -28,10 +29,10 @@ working-localhost-v1 milestone versus what stays in the backlog.
 
 ## Open Questions
 <!-- Challenged-brief assumptions surfaced at init -->
-- [ ] Does "working localhost v1" require a verified PWA install + offline reload, or is an in-tab demo enough? — owner: Gerald — since: 2026-05-24
-- [ ] Will a new Clouds element read as visually distinct from the existing Toxic plasma, given both lean on the SIN LUT? Needs an eyeball check, not just "it runs." — owner: Gerald — since: 2026-05-24
-- [ ] Should this directory become a git repo before more changes accumulate? (Currently untracked; no safety net for the agent's edits.) — owner: Gerald — since: 2026-05-24
-- [ ] The dir is named `8-bit-5-elements` but ships 7 elements (soon 8). Is "5 elements" an aspirational constraint we're violating, or just a stale name? — owner: Gerald — since: 2026-05-24
+- [x] "working localhost v1" definition — RESOLVED 2026-05-24: shipped AND deployed; PWA install/offline verified live (all assets 200 on Pages). In-tab and PWA both work.
+- [x] Clouds vs Toxic distinctness — RESOLVED 2026-05-24: both redesigned — Clouds = cloud banks gathering over the changed digit; Toxic = black-bg liquid that drips. No longer related.
+- [x] git repo? — RESOLVED 2026-05-24: repo created + pushed (`kai-denrei/8-bit-elements`).
+- [x] "5 elements" name — RESOLVED 2026-05-24: repo named `8-bit-elements` (dropped the stale "5"); local dir is still `8-bit-5-elements`.
 
 ## Assumptions
 - Cache-busting + offline are in-scope for v1 (user invoked /cache-busting and chose the repair path). — status: validated — since: 2026-05-24
@@ -42,5 +43,6 @@ Blocked by: [[dev]] (Clouds), [[devops]] (PWA repair + cache-busting)
 Feeds into: [[qa]] (verification gate)
 
 ## Session Log
+- 2026-05-24 — v1 accepted ("satisfactory") and published to GitHub Pages: https://kai-denrei.github.io/8-bit-elements/ — all four init open questions now resolved.
 - 2026-05-24 — v1 delivered + independently verified on localhost:8000. Awaiting user's visual review. Open: PWA-install-vs-tab definition, clouds aesthetic, git-init, the "5 elements" name (now 8).
 - 2026-05-24 — Init. Reviewed real repo state, set v1 scope, challenged the handoff doc, dispatched implementer.
