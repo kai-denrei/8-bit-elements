@@ -1,5 +1,5 @@
 // 8-Bit Elements — token-keyed offline cache (cache-first, no build step)
-const CB_TOKEN = "34e9c141";   // bust.sh rewrites this
+const CB_TOKEN = "9153e31a";   // bust.sh rewrites this
 const CACHE = `elements-${CB_TOKEN}`;
 const ASSETS = ['./retro.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install', e => {

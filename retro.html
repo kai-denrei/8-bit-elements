@@ -5,15 +5,16 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="cb" content="34e9c141">
-<link rel="icon" type="image/svg+xml" href="./cb-shapes/52.svg?v=34e9c141">
-<script src="./cb-badge.js?v=34e9c141" defer></script>
+<meta name="cb" content="9153e31a">
+<link rel="icon" type="image/svg+xml" href="./cb-shapes/17.svg?v=9153e31a">
+<script src="./cb-badge.js?v=9153e31a" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#000000">
-<link rel="manifest" href="./manifest.json?v=34e9c141">
-<link rel="apple-touch-icon" href="./icon-192.png?v=34e9c141">
+<link rel="manifest" href="./manifest.json?v=9153e31a">
+<link rel="apple-touch-icon" href="./icon-192.png?v=9153e31a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Elements">
 <title>8-bit Elements — retro sims</title>
 <style>
   :root{
@@ -31,40 +32,37 @@
     transition:opacity .3s; }
   #scan.off{ opacity:0; }
 
-  #hud{ position:fixed; top:0; left:0; padding:calc(env(safe-area-inset-top) + 12px) 14px 0 14px;
-    font-family:var(--mono); font-size:11px; letter-spacing:.04em; color:var(--dim);
-    pointer-events:none; text-shadow:0 1px 2px rgba(0,0,0,.85); }
-  #hud b{ color:var(--accent); } #hud .sep{ color:var(--faint); }
-  #ctl{ position:fixed; top:0; right:0; padding:calc(env(safe-area-inset-top) + 10px) 12px 0 0; display:flex; gap:6px; }
-  .btn{ font-family:var(--mono); font-size:11px; color:var(--dim); border:1px solid #3a362d;
-    border-radius:2px; background:rgba(0,0,0,.45); padding:6px 9px; cursor:pointer; min-width:34px; }
+  /* top bar: + (variables), i (info), and the toggles */
+  #topbar{ position:fixed; top:0; left:0; right:0; z-index:6; display:flex; align-items:center; gap:6px;
+    padding:calc(env(safe-area-inset-top) + 8px) 12px 0 12px; }
+  #topbar .spacer{ flex:1; }
+  .btn{ font-family:var(--mono); font-size:12px; color:var(--dim); border:1px solid #3a362d;
+    border-radius:3px; background:rgba(0,0,0,.5); padding:8px 0; min-width:38px; text-align:center; cursor:pointer; }
   .btn:active{ color:var(--ink); }
+  #bTune,#bInfo{ font-size:15px; font-weight:700; min-width:36px; }
+  #bTune[data-on="1"],#bInfo[data-on="1"]{ color:#000; background:var(--accent); border-color:var(--accent); }
 
-  #dock{ position:fixed; left:0; right:0; bottom:0; padding:10px 0 calc(env(safe-area-inset-bottom) + 10px) 0;
-    background:linear-gradient(to top, rgba(0,0,0,.9) 35%, rgba(0,0,0,0)); }
-  #numbar{ display:flex; align-items:center; gap:8px; justify-content:center; padding:0 14px 9px 14px; }
-  #numbar .nbtn{ font-family:var(--mono); font-size:16px; color:var(--ink); border:1px solid #3a362d;
-    border-radius:3px; background:rgba(255,255,255,.02); width:38px; height:38px; cursor:pointer; }
+  #dock{ position:fixed; left:0; right:0; bottom:0; z-index:4; padding:12px 10px calc(env(safe-area-inset-bottom) + 10px);
+    background:linear-gradient(to top, rgba(0,0,0,.92) 45%, rgba(0,0,0,0)); }
+  #numbar{ display:flex; align-items:center; gap:8px; justify-content:center; padding:0 0 10px 0; }
+  #numbar .nbtn{ font-family:var(--mono); font-size:18px; color:var(--ink); border:1px solid #3a362d;
+    border-radius:3px; background:rgba(255,255,255,.02); width:42px; height:42px; cursor:pointer; }
   #numbar .nbtn:active{ background:rgba(255,255,255,.08); }
-  #numIn{ font-family:var(--mono); font-size:18px; font-weight:600; letter-spacing:.08em; width:96px; height:38px;
+  #numIn{ font-family:var(--mono); font-size:19px; font-weight:600; letter-spacing:.08em; width:104px; height:42px;
     text-align:center; color:var(--accent); background:rgba(255,255,255,.03); border:1px solid #3a362d;
     border-radius:3px; -moz-appearance:textfield; }
   #numIn::-webkit-outer-spin-button,#numIn::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
-  #auto{ font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--dim); border:1px solid #3a362d;
-    border-radius:3px; background:rgba(0,0,0,.4); padding:0 10px; height:38px; cursor:pointer; white-space:nowrap; }
+  #auto{ font-family:var(--mono); font-size:11px; letter-spacing:.08em; color:var(--dim); border:1px solid #3a362d;
+    border-radius:3px; background:rgba(0,0,0,.4); padding:0 12px; height:42px; cursor:pointer; white-space:nowrap; }
   #auto[data-on="1"]{ color:#000; background:var(--accent); border-color:var(--accent); font-weight:600; }
-  #caption{ font-family:var(--serif); font-style:italic; font-size:13px; line-height:1.4; color:var(--dim);
-    padding:0 18px 9px 18px; max-width:580px; margin:0 auto; text-align:center; text-shadow:0 1px 3px rgba(0,0,0,.9); }
-  #caption .tag{ font-family:var(--mono); font-style:normal; font-size:10px; letter-spacing:.12em;
-    text-transform:uppercase; color:var(--faint); display:block; margin-bottom:3px; }
-  #pills{ display:flex; gap:7px; overflow-x:auto; padding:2px 14px 4px 14px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
-  #pills::-webkit-scrollbar{ display:none; }
-  .pill{ flex:0 0 auto; font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase;
-    color:var(--dim); border:1px solid #3a362d; border-radius:2px; padding:7px 11px; background:rgba(255,255,255,.015);
-    transition:color .2s,border-color .2s,background .2s; cursor:pointer; white-space:nowrap; }
+  /* element selector: two tight rows, no scrolling (columns set in JS = ceil(N/2)) */
+  #pills{ display:grid; gap:5px; }
+  .pill{ font-family:var(--mono); font-size:10px; letter-spacing:.02em; text-transform:uppercase; color:var(--dim);
+    border:1px solid #3a362d; border-radius:3px; padding:7px 2px; background:rgba(255,255,255,.015); cursor:pointer;
+    text-align:center; white-space:nowrap; overflow:hidden; transition:color .15s,border-color .15s,background .15s; }
   .pill[data-active="1"]{ color:#000; background:var(--p-accent); border-color:var(--p-accent); font-weight:600; }
-  .pill .dot{ display:inline-block; width:6px; height:6px; background:var(--p-accent); margin-right:6px;
-    vertical-align:middle; } .pill[data-active="1"] .dot{ background:#000; }
+  .pill .dot{ display:inline-block; width:6px; height:6px; background:var(--p-accent); margin-right:4px; vertical-align:middle; }
+  .pill[data-active="1"] .dot{ background:#000; }
 
   #intro{ position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
     text-align:center; pointer-events:none; transition:opacity 1s ease 1.4s; padding:24px; }
@@ -73,14 +71,11 @@
   #intro p{ font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--faint); margin-top:14px; }
   #intro.gone{ opacity:0; }
 
-  /* controls panel */
-  #bTune[data-on="1"]{ color:#000; background:var(--accent); border-color:var(--accent); font-weight:600; }
-  #panel{ margin:0 14px 9px; padding:12px 14px; overflow-y:auto; max-height:44vh;
-    background:rgba(18,16,12,.92); border:1px solid #3a362d; border-radius:4px;
-    transition:max-height .25s ease, opacity .2s ease, padding .2s, margin .2s; }
-  #panel.off{ max-height:0; opacity:0; padding-top:0; padding-bottom:0; margin-bottom:0; border-width:0; pointer-events:none; }
-  #panel .phead{ font-family:var(--mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase;
-    color:var(--faint); margin-bottom:10px; }
+  /* variables + info panels: drop from under the top bar; mutually exclusive */
+  #panel,#info{ position:fixed; left:10px; right:10px; z-index:5; top:calc(env(safe-area-inset-top) + 48px);
+    max-height:64vh; overflow-y:auto; background:rgba(14,13,10,.97); border:1px solid #3a362d; border-radius:5px;
+    padding:13px 15px; box-shadow:0 8px 26px rgba(0,0,0,.6); transition:transform .2s ease, opacity .16s ease; }
+  #panel.off,#info.off{ transform:translateY(-10px); opacity:0; pointer-events:none; }
   #panel .pdiv{ height:1px; background:#2a2720; margin:11px 0; }
   .pgrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:11px 18px; }
   .srow{ display:flex; flex-direction:column; gap:5px; }
@@ -89,36 +84,48 @@
   .srow .slab em{ font-style:normal; color:var(--accent); font-size:11px; }
   .srow input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:3px; margin:0;
     background:#3a362d; border-radius:2px; outline:none; }
-  .srow input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:15px; height:15px;
-    border-radius:2px; background:var(--accent); border:1px solid #000; cursor:pointer; }
-  .srow input[type=range]::-moz-range-thumb{ width:15px; height:15px; border-radius:2px;
+  .srow input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; appearance:none; width:16px; height:16px;
+    border-radius:3px; background:var(--accent); border:1px solid #000; cursor:pointer; }
+  .srow input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:3px;
     background:var(--accent); border:1px solid #000; cursor:pointer; }
+  /* info panel content (element name, blurb, live stats, build/version) */
+  #iname{ font-family:var(--mono); font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+  #iblurb{ font-family:var(--serif); font-style:italic; font-size:13.5px; line-height:1.5; color:var(--dim); margin-bottom:12px; }
+  #istats,#iver{ font-family:var(--mono); font-size:10.5px; letter-spacing:.04em; color:var(--faint); }
+  #istats b{ color:var(--dim); } #iver{ margin-top:6px; }
+  /* the floating cache-bust badge is hidden — the build token lives in the info panel now */
+  #cb-badge{ display:none !important; }
 </style>
 </head>
 <body>
 <canvas id="stage"></canvas>
 <div id="scan"></div>
-<div id="hud"></div>
-<div id="ctl">
+<div id="topbar">
+  <button class="btn" id="bTune" title="variables">+</button>
+  <button class="btn" id="bInfo" title="info">i</button>
+  <span class="spacer"></span>
   <button class="btn" id="bScan" title="scanlines">CRT</button>
   <button class="btn" id="bPause" title="pause">❚❚</button>
   <button class="btn" id="bQual" title="pixel size">AUTO</button>
-  <button class="btn" id="bTune" title="controls">TUNE</button>
+</div>
+<div id="panel" class="off">
+  <div id="pglob" class="pgrid"></div>
+  <div class="pdiv"></div>
+  <div id="pmode" class="pgrid"></div>
+</div>
+<div id="info" class="off">
+  <div id="iname"></div>
+  <div id="iblurb"></div>
+  <div id="istats"></div>
+  <div id="iver"></div>
 </div>
 <div id="dock">
-  <div id="panel">
-    <div class="phead">Controls</div>
-    <div id="pglob" class="pgrid"></div>
-    <div class="pdiv"></div>
-    <div id="pmode" class="pgrid"></div>
-  </div>
   <div id="numbar">
     <button class="nbtn" id="nMinus">−</button>
     <input id="numIn" type="number" inputmode="numeric" value="23" min="0" max="9999">
     <button class="nbtn" id="nPlus">+</button>
     <button id="auto" data-on="0">COUNT&nbsp;↓</button>
   </div>
-  <div id="caption"></div>
   <div id="pills"></div>
 </div>
 <div id="intro"><h1>8-BIT ELEMENTS</h1><p>set a number · tap the screen</p></div>
@@ -218,6 +225,8 @@ const P={
   void: cyc([[0.06,0.04,300],[0.22,0.14,295],[0.5,0.22,288],[0.78,0.16,280],[0.5,0.22,288],[0.22,0.14,295]], 36),
   toxic:pal([[0,0,0,150],[0.16,0.16,0.10,150],[0.42,0.40,0.17,145],[0.68,0.62,0.22,135],[0.86,0.82,0.18,122],[1,0.95,0.08,108]], 16), // 0=black, 1..15 liquid green
   clouds:pal([[0,0.55,0.08,250],[0.4,0.72,0.06,245],[0.7,0.88,0.03,240],[0.88,0.95,0.015,235],[1,0.99,0.005,230]], 14),
+  ice:  pal([[0,0,0,220],[0.15,0.45,0.06,220],[0.45,0.68,0.06,205],[0.7,0.84,0.04,200],[0.88,0.93,0.02,195],[1,0.99,0.004,195]], 14), // 0=black bg, ice-blue -> white
+  seg:  pal([[0,0,0,30],[0.1,0.12,0.10,28],[0.3,0.32,0.22,28],[0.55,0.52,0.27,30],[0.78,0.68,0.25,34],[0.92,0.86,0.16,42],[1,0.99,0.04,60]], 16), // 7-seg LED: black -> dark red -> red -> white-hot core
   sand: sandPal()
 };
 function cyc(stops,n){ // build a wrap-around (cyclic) palette from L,C,h stops
@@ -234,6 +243,29 @@ function flush(){ const d=img.data, pl=palette, n=PW*PH;
   for(let i=0;i<n;i++){ const c=pl[idx[i]]||pl[0]; const o=i*4; d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255; }
   lctx.putImageData(img,0,0); ctx.imageSmoothingEnabled=false;
   ctx.drawImage(lc,0,0,PW,PH,0,0,W,H); }
+
+/* shared melt: droplets in `mat` drip toward `mfloor` (a line just under the number), pool into a
+   flat puddle (liquid lateral flow), then evaporate when evap>0. Used by both Ice and Toxic. */
+function meltSim(mfloor, passes, evap){
+  for(let p=0;p<passes;p++){
+    for(let y=PH-1;y>=0;y--){ for(let x=0;x<PW;x++){ const i=y*PW+x, v=mat[i]; if(!v) continue;
+      const ground=(y>=mfloor), b=i+PW, dir=Math.random()<0.5?-1:1;
+      if(!ground && mat[b]===0){ mat[b]=v; mat[i]=0; }                                   // fall
+      else if(!ground && x+dir>=0&&x+dir<PW&&mat[b+dir]===0){ mat[b+dir]=v; mat[i]=0; }   // slide diagonally
+      else if(!ground && x-dir>=0&&x-dir<PW&&mat[b-dir]===0){ mat[b-dir]=v; mat[i]=0; }
+      else if(x+dir>=0&&x+dir<PW&&mat[i+dir]===0){ mat[i+dir]=v; mat[i]=0; }              // flow sideways to flatten
+      else if(x-dir>=0&&x-dir<PW&&mat[i-dir]===0){ mat[i-dir]=v; mat[i]=0; }
+    } }
+  }
+  if(evap>0){ for(let i=0;i<PW*PH;i++){ if(mat[i]) mat[i]=mat[i]>evap?mat[i]-evap:0; } }
+}
+
+/* 7-segment data + separable box blur (for the LED bloom halo) */
+const SEG=[63,6,91,79,102,109,125,7,127,111];   // a..g (bit0..bit6) lit-masks for digits 0-9
+function boxH(src,dst,R){ for(let y=0;y<PH;y++){ const row=y*PW; for(let x=0;x<PW;x++){ let s=0,c=0;
+  for(let k=-R;k<=R;k++){ const xx=x+k; if(xx>=0&&xx<PW){ s+=src[row+xx]; c++; } } dst[row+x]=s/c; } } }
+function boxV(src,dst,R){ for(let x=0;x<PW;x++){ for(let y=0;y<PH;y++){ let s=0,c=0;
+  for(let k=-R;k<=R;k++){ const yy=y+k; if(yy>=0&&yy<PH){ s+=src[yy*PW+x]; c++; } } dst[y*PW+x]=s/c; } } }
 
 /* ---------------- MODES ---------------- */
 const MODES={
@@ -425,23 +457,17 @@ toxic:{ label:'Toxic', accent:'#9fd83a', palette:P.toxic,
   blurb:'Numbers cast in <b>liquid toxic waste</b> on black. Change a digit and it liquefies — the old digit sloughs off and drips away under gravity while the new one wells up in its place.',
   ctl:[ {k:'gloss',label:'Gloss',min:0,max:1,step:0.05,val:0.6},
         {k:'drip', label:'Drip', min:1,max:3,step:1,val:1} ],
-  num:'', tt:0, dur:60,
+  num:'', tt:0, dur:70, mfloor:0,
   init(){ mat.fill(0); this.num=NUM; this.tt=this.dur; },
-  onGlyph(){ if(this.num!==NUM){ for(let i=0;i<PW*PH;i++){ const d=odmap[i]; if(d && CHGD[d-1]) mat[i]=12; }  // old changed-digit sloughs off
-      this.tt=0; this.num=NUM; } },
+  onGlyph(){ if(this.num!==NUM){ let mb=0;
+      for(let i=0;i<PW*PH;i++){ const d=odmap[i]; if(d && CHGD[d-1]){ mat[i]=12; const yy=(i/PW)|0; if(yy>mb)mb=yy; } }  // old changed-digit sloughs off
+      this.mfloor=Math.min(PH-1, mb+6); this.tt=0; this.num=NUM; } },     // puddle pools just under the digit
   step(){ const PAL=palette.length, gloss=this.v.gloss, animating=this.tt<this.dur;
     if(animating) this.tt+=SPEED;
     const ph = animating? this.tt/this.dur : 1;
-    // gravity on the sloughed liquid (mat): fall, spread, drain+fade at the floor
-    for(let pass=0, dp=Math.round(this.v.drip); pass<dp; pass++){
-      for(let y=PH-2;y>=0;y--) for(let x=0;x<PW;x++){ const i=y*PW+x, v=mat[i]; if(v===0)continue; const b=i+PW;
-        if(mat[b]===0){ mat[b]=v; mat[i]=0; }
-        else { const dir=Math.random()<0.5?-1:1;
-          if(x+dir>=0&&x+dir<PW&&mat[b+dir]===0){ mat[b+dir]=v; mat[i]=0; }
-          else if(x-dir>=0&&x-dir<PW&&mat[b-dir]===0){ mat[b-dir]=v; mat[i]=0; } } }
-    }
-    for(let x=0;x<PW;x++){ const i=(PH-1)*PW+x; if(mat[i]) mat[i]=mat[i]>1?mat[i]-1:0; }
-    // render: black bg, liquid digits (changed ones well up over ph), drips overlaid
+    // liquify -> puddle just under the number -> evaporate (shared with Ice)
+    if(animating){ meltSim(this.mfloor, Math.max(2,Math.round(this.v.drip)), ph>0.62?1:0); if(this.tt>=this.dur) mat.fill(0); }
+    // render: black bg, liquid digits (changed ones well up over ph), puddle overlaid
     for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){ const i=y*PW+x; let v=0;
       if(gmask[i]){ const d=dmap[i], a=(animating && d && CHGD[d-1])? ph : 1;
         let g=8 + Math.sin(x*0.5 + y*0.3)*4*gloss;              // static glossy sheen (only the changing digit moves)
@@ -480,17 +506,80 @@ clouds:{ label:'Clouds', accent:'#86c5ff', palette:P.clouds,
         let iv = dens<=0 ? (1 + sky*2) : (PAL*0.4 + dens*PAL*0.9);
         if(iv<0)iv=0; if(iv>PAL-1)iv=PAL-1; idx[i]=iv|0;
       } } },
+  pointer(){} },
+
+/* ICE — frosted pixel numbers; on a change the old digit melts (drips away) and the new freezes in */
+ice:{ label:'Ice', accent:'#9fe8ff', palette:P.ice,
+  blurb:'Numbers carved from <b>ice</b> — a frosted cyan body with bright specular rims and sparkling flecks, on black. Change the number and the old digit <b>melts</b>, its pixels sagging and dripping away, while the new one freezes into place.',
+  ctl:[ {k:'frost',label:'Frost',min:0,max:1,step:0.05,val:0.5},
+        {k:'melt', label:'Melt', min:1,max:3,step:1,val:1} ],
+  num:'', tt:0, dur:70, mfloor:0,
+  init(){ mat.fill(0); this.num=NUM; this.tt=this.dur; },
+  onGlyph(){ if(this.num!==NUM){ let mb=0;
+      for(let i=0;i<PW*PH;i++){ const d=odmap[i]; if(d && CHGD[d-1]){ mat[i]=11; const yy=(i/PW)|0; if(yy>mb)mb=yy; } }
+      this.mfloor=Math.min(PH-1, mb+6);            // melt dissolves just under the digit, not down to the floor
+      this.tt=0; this.num=NUM; } },
+  step(){ const PAL=palette.length, frost=this.v.frost, animating=this.tt<this.dur;
+    if(animating) this.tt+=SPEED;
+    const ph=animating?this.tt/this.dur:1;
+    // liquify -> puddle just under the number -> evaporate (shared with Toxic)
+    if(animating){ meltSim(this.mfloor, Math.max(2,Math.round(this.v.melt)), ph>0.62?1:0); if(this.tt>=this.dur) mat.fill(0); }
+    // render: black bg, ice digits (changed one freezes in over ph), puddle overlaid
+    for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){ const i=y*PW+x; let v=0;
+      if(gmask[i]){ const d=dmap[i], a=(animating && d && CHGD[d-1])? ph : 1;
+        const edge = x===0||y===0||x===PW-1||y===PH-1 || !gmask[i-1]||!gmask[i+1]||!gmask[i-PW]||!gmask[i+PW];
+        let s;
+        if(edge) s=12;                                              // bright specular rim
+        else { s = 7 + (((x*131+y*977)%5)-2)*0.5;                   // frosted cyan body
+          if(((x*13+y*7+((x*y)&15))%9)===0) s += 5*frost; }         // sparkling flecks
+        v=Math.round(s*a); if(v>PAL-1)v=PAL-1;
+      }
+      const m=mat[i]; if(m>v) v=m>PAL-1?PAL-1:m;                    // melt droplets on top
+      idx[i]=v; } },
+  pointer(){} },
+
+/* 7-SEGMENT — retro red LED readout: segment bars with a bloom halo, ghosts of unlit segments, CRT flicker */
+seg:{ label:'7-Seg', accent:'#ff2b2b', palette:P.seg,
+  blurb:'A retro <b>seven-segment</b> readout — red LED bars on black with a soft bloom halo, faint ghosts of the unlit segments, uneven brightness and a gentle CRT flicker. Toggle <b>CRT</b> for scanlines.',
+  ctl:[ {k:'glow', label:'Glow',   min:0,max:2.5,step:0.05,val:1.1},
+        {k:'flick',label:'Flicker',min:0,max:1,step:0.05,val:0.4} ],
+  built:'',
+  init(){ this.build(); }, onGlyph(){ this.build(); },
+  fillHex(buf,cx,cy,L,w,horiz,val){ const hl=L/2, hw=w/2, ex=horiz?hl:hw, ey=horiz?hw:hl;
+    const x0=Math.max(0,Math.floor(cx-ex)), x1=Math.min(PW,Math.ceil(cx+ex)+1),
+          y0=Math.max(0,Math.floor(cy-ey)), y1=Math.min(PH,Math.ceil(cy+ey)+1);
+    for(let y=y0;y<y1;y++){ for(let x=x0;x<x1;x++){
+      const dx=Math.abs(x-cx), dy=Math.abs(y-cy), a=horiz?dx:dy, b=horiz?dy:dx;  // a=along length, b=across width
+      const lim = hw<(hl-a)?hw:(hl-a);                                            // 45deg taper toward the tips
+      if(a<=hl && b<=lim){ const i=y*PW+x; if(val>buf[i]) buf[i]=val; } } } },
+  build(){ const core=curW, halo=prevW, tmp=new Float32Array(PW*PH); core.fill(0);
+    const ds=(NUM||'0').split(''), N=ds.length;
+    let L=PH*0.62*GSIZE/2.25, w=L*0.22;                              // SEVEN IDENTICAL hexagonal bars: length L, width w
+    let dwid=L+w, pitch=dwid*1.45, total=pitch*N; const maxW=PW*0.92;
+    if(total>maxW){ const sc=maxW/total; L*=sc; w*=sc; dwid*=sc; pitch*=sc; total=pitch*N; }
+    const startX=(PW-total)/2+pitch/2, cy=PH*0.46, hl=L/2;
+    for(let d=0; d<N; d++){ const Dx=startX+d*pitch, Dy=cy, m=SEG[(ds[d].charCodeAt(0)-48)|0]||0;
+      // a,b,c,d,e,f,g : [centreX, centreY, horizontal?] — verticals sit on the ends of the horizontals (mitred tips meet)
+      const seg=[ [Dx,Dy-L,1],[Dx+hl,Dy-hl,0],[Dx+hl,Dy+hl,0],[Dx,Dy+L,1],[Dx-hl,Dy+hl,0],[Dx-hl,Dy-hl,0],[Dx,Dy,1] ];
+      for(let s=0;s<7;s++){ const val=((m>>s)&1)? 0.9+Math.random()*0.25 : 0.05;   // lit (uneven) / ghost
+        this.fillHex(core, seg[s][0], seg[s][1], L, w, seg[s][2]===1, val); } }
+    const R=Math.max(2,Math.round(w*0.8)); boxH(core,tmp,R); boxV(tmp,halo,R);     // bloom halo ~ segment width
+    this.built=NUM; },
+  step(){ const PAL=palette.length, glow=this.v.glow, fl=this.v.flick, core=curW, halo=prevW;
+    const flick=1 + fl*0.12*SIN[(((aT*23)|0)&(SINN-1))] + fl*0.06*SIN[((((aT*11)|0)+813)&(SINN-1))];
+    for(let i=0;i<PW*PH;i++){ let v=(core[i]+halo[i]*glow*1.2)*flick;
+      let q=v*(PAL-1); if(q<0)q=0; if(q>PAL-1)q=PAL-1; idx[i]=q|0; } },
   pointer(){} }
 
 };
-const ORDER=['fire','water','clouds','stone','sand','sun','void','toxic'];
+const ORDER=['fire','water','ice','clouds','stone','sand','sun','void','toxic','seg'];
 
 /* ============================================================ activation */
 function activate(id){ MODE=MODES[id]; palette=MODE.palette;
   MODE.init();
   document.documentElement.style.setProperty('--accent',MODE.accent);
-  document.getElementById('caption').innerHTML=
-    `<span class="tag">${MODE.label} \u00b7 ${PW}\u00d7${PH} px \u00b7 ${palette.length} colours</span>${MODE.blurb}`;
+  document.getElementById('iname').textContent=MODE.label;
+  document.getElementById('iblurb').innerHTML=MODE.blurb;
   [...document.querySelectorAll('.pill')].forEach(p=>{ p.dataset.active=p.dataset.id===id?'1':'0';
     p.style.setProperty('--p-accent',MODES[p.dataset.id].accent); });
   buildModePanel(); }
@@ -509,8 +598,7 @@ function loop(now){ const raw=(now-last)/1000; last=now; const dt=Math.min(raw,0
   flush();
   fAcc+=raw;fN++;fT+=raw;
   if(fT>0.4){ fpsShow=Math.round(fN/fAcc);fAcc=0;fN=0;fT=0;
-    document.getElementById('hud').innerHTML=`<b>${MODE.label.toUpperCase()}</b> <span class="sep">\u00b7</span> "${NUM}" `+
-      `<span class="sep">\u00b7</span> ${PW}\u00d7${PH} <span class="sep">\u00b7</span> ${fpsShow}fps <span class="sep">\u00b7</span> ${tier}`; }
+    const st=document.getElementById('istats'); if(st) st.innerHTML=`<b>${MODE.label.toUpperCase()}</b> \u00b7 "${NUM}" \u00b7 ${PW}\u00d7${PH} \u00b7 ${palette.length} col \u00b7 ${fpsShow}fps \u00b7 ${tier}`; }
   requestAnimationFrame(loop); }
 
 /* ============================================================ number control */
@@ -538,6 +626,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ============================================================ UI */
 const pw=document.getElementById('pills');
+pw.style.gridTemplateColumns='repeat('+Math.ceil(ORDER.length/2)+',1fr)';  // two tight rows, no scrolling
 ORDER.forEach(id=>{const m=MODES[id];const el=document.createElement('button');
   el.className='pill';el.dataset.id=id;el.style.setProperty('--p-accent',m.accent);
   el.innerHTML=`<span class="dot"></span>${m.label}`;el.addEventListener('click',()=>activate(id));pw.appendChild(el);});
@@ -580,10 +669,14 @@ function buildModePanel(){ const host=document.getElementById('pmode'); if(!host
     set:v=>{ m.v[c.k]=v; if(c.re==='init') m.init(); else if(c.re==='glyph' && m.onGlyph) m.onGlyph(); }
   }))); }
 buildGlobalPanel();
-const bTune=document.getElementById('bTune'); bTune.dataset.on='1';   // panel starts open
-bTune.addEventListener('click',e=>{
-  const open = !document.getElementById('panel').classList.toggle('off');
-  e.currentTarget.dataset.on = open?'1':'0'; });
+const bTune=document.getElementById('bTune'), bInfo=document.getElementById('bInfo'),
+      panelEl=document.getElementById('panel'), infoEl=document.getElementById('info');
+function togglePane(which, btn, other, obtn){ const open=!which.classList.toggle('off');   // mutually exclusive
+  btn.dataset.on=open?'1':'0'; if(open){ other.classList.add('off'); obtn.dataset.on='0'; } }
+bTune.addEventListener('click',()=>togglePane(panelEl, bTune, infoEl, bInfo));
+bInfo.addEventListener('click',()=>togglePane(infoEl, bInfo, panelEl, bTune));
+const cbMeta=document.querySelector('meta[name="cb"]');   // version/build lives in the info panel
+document.getElementById('iver').textContent='8-Bit Elements · '+ORDER.length+' effects · build '+(cbMeta?cbMeta.getAttribute('content'):'—');
 
 /* ============================================================ boot */
 resize(); activate('fire'); requestAnimationFrame(loop);
